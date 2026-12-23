@@ -1,109 +1,101 @@
 import { validDeliveryOption } from "./deliveryOptions.js";
 
+//OOP Object-Oriented-Programing (class) 
+//Njegovom primenom brisemo OOP funkciju i nema potrebe za returnom
+
 class Cart {
+  cartItems;  //ovako dodajemo propery class-i ovo je Class Field
+  localStorageKey;//zato sto nema vise funkcije,vec koristimo class,potrebno je da napravimo novi Class Field
 
-};
+  constructor(localStorageKey){ //pocetno podesavanje koje se izvrsuje prilikom kreiranja scakog novog objekta
 
-//OOP Object-Oriented-Programing (class)
+    this.localStorageKey = localStorageKey               //instance of a class / konkretan objekat kreiran na osnovu klase
+    this.loadFromStorage(); 
 
-//funkcijom Cart(kljucLocalStorage-a) generisemo vise kolica(cart-ova),
-//Posto je Cart(localStorageKey) Factory Function njen zapis se kreira PascalCase-om
-function Cart(localStorageKey) {
-  const cart = {
-    cartItems : undefined, //prethodni zapis export let cart = undefined,zapis u dosadasnjem proceduralnom programiranju  
-    //cart >>> this - koristimo da bismo izbegli direktno navođenje imena objekta i omogućili da ista metoda radi sa različitim objektima 
+  }
+
+  loadFromStorage() { 
+    this.cartItems = JSON.parse(localStorage.getItem(this.localStorageKey)); 
   
-    loadFromStorage() { //skraceni zapis, pre >>> loadFromStorage : function() {
-      this.cartItems = JSON.parse(localStorage.getItem(localStorageKey)); 
-    
-      if (!this.cartItems){ //cart >>> this  
-        this.cartItems = [{
-          productId : 'e43638ce-6aa0-4b85-b27f-e1d07eb678c6',
-          quantity : 2,
-          deliveryOptionId: '1'
-        },{
-          productId : '15b6fc6f-327a-4ec4-896f-486349e85a3d',
-          quantity : 1,
-          deliveryOptionId: '2'
-        }
-        ];
+    if (!this.cartItems){ 
+      this.cartItems = [{
+        productId : 'e43638ce-6aa0-4b85-b27f-e1d07eb678c6',
+        quantity : 2,
+        deliveryOptionId: '1'
+      },{
+        productId : '15b6fc6f-327a-4ec4-896f-486349e85a3d',
+        quantity : 1,
+        deliveryOptionId: '2'
       }
-    },
-  
-    //posto je funkcija sačuvana unutar scopa-objekta cart,pri pozivanju moramo koristiti 
-    //this.saveToStorage();
-    saveToStorage (){  
-      localStorage.setItem(localStorageKey,JSON.stringify(this.cartItems)); 
-    },
-  
-    addToCart (productId){ 
-      let matchingItem;
-    
-      this.cartItems.forEach((cartItem) => {
-        if (productId === cartItem.productId){
-          matchingItem = cartItem;
-        }
-      });
-    
-      if (matchingItem){
-        matchingItem.quantity += 1;
-      } else {
-        this.cartItems.push({
-          productId : productId,
-          quantity : 1,
-          deliveryOptionId: '1'
-        });
-      }
-  
-      this.saveToStorage();  
-    },
-  
-      removeFromCart (productId) { 
-        const newCart = [];
-    
-        this.cartItems.forEach((cartItem)=>{
-        if (cartItem.productId !== productId){
-          newCart.push(cartItem);
-        }
-        });
-    
-        this.cartItems = newCart;
-    
-        this.saveToStorage(); 
-    },
-  
-    updateDeliveryOption (productId,deliveryOptionId) {
-      let matchingItem;
-  
-      this.cartItems.forEach((cartItem) => {
-        if (productId === cartItem.productId){
-          matchingItem = cartItem;
-        }
-      });
-  
-      if (!matchingItem){
-        return;
-      }
-  
-      if (!validDeliveryOption(deliveryOptionId)){
-        return;
-      }
-  
-      matchingItem.deliveryOptionId = deliveryOptionId;
-  
-      this.saveToStorage(); 
+      ];
     }
-  };
+  }
 
-  return cart;
+  saveToStorage (){  
+    localStorage.setItem(this.localStorageKey,JSON.stringify(this.cartItems)); 
+  }
+
+  addToCart (productId){ 
+    let matchingItem;
+  
+    this.cartItems.forEach((cartItem) => {
+      if (productId === cartItem.productId){
+        matchingItem = cartItem;
+      }
+    });
+  
+    if (matchingItem){
+      matchingItem.quantity += 1;
+    } else {
+      this.cartItems.push({
+        productId : productId,
+        quantity : 1,
+        deliveryOptionId: '1'
+      });
+    }
+    this.saveToStorage();  
+  }
+
+  removeFromCart (productId) { 
+    const newCart = [];
+
+    this.cartItems.forEach((cartItem)=>{
+    if (cartItem.productId !== productId){
+      newCart.push(cartItem);
+    }
+    });
+
+    this.cartItems = newCart;
+
+    this.saveToStorage(); 
+  }
+
+  updateDeliveryOption (productId,deliveryOptionId) {
+    let matchingItem;
+
+    this.cartItems.forEach((cartItem) => {
+      if (productId === cartItem.productId){
+        matchingItem = cartItem;
+      }
+    });
+
+    if (!matchingItem){
+      return;
+    }
+
+    if (!validDeliveryOption(deliveryOptionId)){
+      return;
+    }
+
+    matchingItem.deliveryOptionId = deliveryOptionId;
+
+    this.saveToStorage(); 
+  }
 }
 
-//kreiranje kolica pozivanjem funkcije Cart(odgovarajuci kljuc localStorage-a u kojem se cuvaju kolica i proizvodi)
-const cart = Cart('cart-oop');
-const businessCart = Cart('cart-business');
-
-cart.loadFromStorage(); 
-businessCart.loadFromStorage(); 
+const cart = new Cart('cart-oop');
+const businessCart = new Cart('cart-business');
 
 console.log(cart);
-console.log(businessCart)
+console.log(businessCart);
+console.log(businessCart instanceof Cart);
